@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon CS · Room Chat AI Admin Zenpedia Lab</title>
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-sidebar: #111827;
+      --bg-card: #161f30;
+      --bg-card-hover: #1e293b;
+      --bg-wa: #07291e;
+      --border: #263248;
+      --border-wa: #10b981;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 320px;
+      min-width: 300px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cloud-pill {
+      font-size: 11px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .room-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .room-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 12px 8px 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .room-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .room-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .room-item.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .room-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      min-width: 38px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .badge-all {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-scale {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-tes {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-member {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .room-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .room-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .room-price {
+      font-size: 11px;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+
+    .room-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* MAIN CHAT PANEL */
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .top-header {
+      padding: 14px 20px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .price-pill {
+      font-size: 12px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-link-btn {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .header-link-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .engine-badge {
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      color: #ddd6fe;
+      cursor: pointer;
+    }
+
+    .engine-badge.gemini-active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    /* PRODUCT CHEAT SHEET */
+    .spec-card {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      max-height: 280px;
+      overflow-y: auto;
+      transition: all 0.2s ease;
+    }
+
+    .spec-card.collapsed {
+      max-height: 42px;
+      overflow: hidden;
+    }
+
+    .spec-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .toggle-spec-btn {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .spec-summary {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .spec-box {
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .spec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 5px;
+    }
+
+    .spec-val {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .spec-bump {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .spec-compare {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* QUICK CHIPS */
+    .chips-bar {
+      padding: 10px 20px;
+      background: rgba(17, 24, 39, 0.7);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .chip-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* CHAT MESSAGES */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      max-width: 900px;
+    }
+
+    .msg-row.msg-user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .user-bubble {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .msg-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .wa-draft-card {
+      margin-top: 14px;
+      background: var(--bg-wa);
+      border: 1px solid var(--border-wa);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .wa-draft-header {
+      padding: 8px 12px;
+      background: rgba(16, 185, 129, 0.15);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .copy-wa-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      cursor: pointer;
+    }
+
+    .copy-wa-btn:hover {
+      opacity: 0.9;
+    }
+
+    .wa-draft-body {
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #ecfdf5;
+    }
+
+    .md-h4 {
+      font-size: 14.5px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .md-code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12.5px;
+      color: #fde68a;
+    }
+
+    .md-link {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+
+    /* INPUT BOX */
+    .chat-input-bar {
+      padding: 14px 20px;
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-family: inherit;
+      resize: none;
+      height: 46px;
+      outline: none;
+    }
+
+    .chat-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .send-btn {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 440px;
+      max-width: 92vw;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: 36vh;
+      }
+      .main-panel {
+        height: 64vh;
+      }
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR ROOM CHAT PER PRODUK -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-row">
+        <div class="brand-title">🤖 Neon CS · Zenpedia</div>
+        <span class="cloud-pill">☁️ Cloud Live</span>
+      </div>
+      <input
+        type="text"
+        id="roomSearchInput"
+        class="search-input"
+        placeholder="Cari room produk / kode / profesi..."
+      />
+    </div>
+    <div id="roomList" class="room-list"></div>
+  </aside>
+
+  <!-- MAIN ROOM CHAT AREA -->
+  <main class="main-panel">
+    <header class="top-header">
+      <div class="header-left">
+        <div id="activeRoomTitle" class="header-title"></div>
+        <div id="activeRoomSub" class="header-sub"></div>
+      </div>
+      <div class="header-actions">
+        <div id="activeRoomLinks" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <button id="engineModeBadge" class="engine-badge" onclick="openAiSettings()"></button>
+        <button class="header-link-btn" onclick="clearCurrentRoomChat()">🗑️ Reset Chat</button>
+      </div>
+    </header>
+
+    <!-- COLLAPSIBLE PRODUCT CHEAT SHEET -->
+    <section id="productSpecCard" class="spec-card">
+      <div class="spec-top-bar">
+        <span style="font-size:12px;font-weight:700;color:#94a3b8;">📌 KNOWLEDGE BASE & CHEAT-SHEET ROOM INI</span>
+        <button id="toggleSpecBtn" class="toggle-spec-btn" onclick="toggleSpecPanel()">📖 Tutup Ringkasan Produk ▴</button>
+      </div>
+      <div id="productSpecBody"></div>
+    </section>
+
+    <!-- QUICK PROMPT CHIPS -->
+    <div id="quickChips" class="chips-bar"></div>
+
+    <!-- CHAT THREAD -->
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <!-- CHAT INPUT -->
+    <div class="chat-input-bar">
+      <textarea
+        id="chatInput"
+        class="chat-textarea"
+        placeholder="Tanya tentang produk ini atau paste chat WhatsApp dari pembeli di sini (tekan Enter untuk kirim)..."
+      ></textarea>
+      <button class="send-btn" onclick="handleSendMessage()">Kirim →</button>
+    </div>
+  </main>
+
+  <!-- MODAL SETELAN GEMINI API KEY (OPSIONAL) -->
+  <div id="aiModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">⚙️ Pengaturan Otak AI (Smart Engine + Gemini Cloud)</div>
+      <div class="modal-desc">
+        Secara bawaan, <strong>Smart Knowledge Engine</strong> sudah langsung aktif tanpa perlu API Key dan hafal seluruh 42+ produk Zenpedia Lab, 24 Order Bump, link LP/Portal, serta SOP CS.<br><br>
+        Jika ingin menggunakan <strong>Google Gemini Cloud LLM</strong> untuk diskusi skenario bebas, masukkan Gemini API Key di bawah ini (opsional):
+      </div>
+      <input
+        type="password"
+        id="geminiKeyInput"
+        class="search-input"
+        placeholder="AIzaSy... (Kosongkan untuk pakai Smart Engine bawaan)"
+      />
+      <div class="modal-actions">
+        <button class="header-link-btn" onclick="closeAiSettings()">Batal</button>
+        <button class="send-btn" style="height:36px;padding:0 16px;" onclick="saveAiSettings()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="knowledge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
